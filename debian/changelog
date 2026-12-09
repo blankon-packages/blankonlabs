@@ -1,3 +1,12 @@
+blankonlabs (0.1.0~git202612100139.da96d27-1) unstable; urgency=medium
+
+  * New upstream snapshot, blankon-labs da96d27.
+  * Keeps saved images when the data folder has moved.
+  * A snapshot whose image can no longer be deployed says so.
+  * A snapshot with a name in use can be replaced.
+
+ -- Herpiko Dwi Aguno <herpiko@gmail.com>  Thu, 10 Dec 2026 01:41:22 +0700
+
 blankonlabs (0.1.0~git202612100059.d344764-1) unstable; urgency=medium
 
   * Initial package, from blankon-labs d344764.
