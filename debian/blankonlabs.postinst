@@ -1,0 +1,34 @@
+#!/bin/sh
+set -e
+
+# A master installed by hand (make install) under earlier names keeps its CA,
+# database and VMs.
+migrate_old_names() {
+	for old in lab bblabs; do
+		[ -d /var/lib/${old}master ] || continue
+		[ -e /var/lib/blankonlabs-master ] && continue
+		echo "blankonlabs: moving /var/lib/${old}master to /var/lib/blankonlabs-master"
+		systemctl disable --now ${old}masterd.service 2>/dev/null || true
+		mv /var/lib/${old}master /var/lib/blankonlabs-master
+	done
+}
+
+#DEBHELPER#
+
+# Only on a running system: in an image build chroot a CA made now would be
+# shared by every PC installed from that image.
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+	migrate_old_names
+	# The group, the lab CA and the running service; and lab access for the
+	# account that ran "sudo apt install".
+	if ! blankonlabs-masterd setup ${SUDO_USER:+--user "$SUDO_USER"}; then
+		echo "blankonlabs: setup didn't finish; run it again with:"
+		echo "  sudo blankonlabs-masterd setup --user <your account>"
+	fi
+	if [ -z "$SUDO_USER" ] || [ "$SUDO_USER" = root ]; then
+		echo "blankonlabs: to let an account manage the labs:"
+		echo "  sudo blankonlabs-masterd setup --user <account>"
+	fi
+fi
+
+exit 0

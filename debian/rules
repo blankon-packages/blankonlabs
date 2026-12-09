@@ -1,0 +1,41 @@
+#!/usr/bin/make -f
+
+# Built with Debian's cargo; the crates are fetched from crates.io, which needs
+# network access at build time (irgsh's builder has it). The agent program the
+# master sends to lab computers comes from the blankonlabs-agent package.
+
+# Crate downloads and build output stay inside the build tree.
+export CARGO_HOME := $(CURDIR)/debian/cargo
+export CARGO_TARGET_DIR := $(CURDIR)/target
+
+PKG := debian/blankonlabs
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked \
+		-p blankonlabs-masterd -p blankonlabs-ctl -p blankonlabs
+	sed 's|@SBINDIR@|/usr/sbin|g' dist/blankonlabs-masterd.service.in \
+		> target/blankonlabs-masterd.service
+
+# Upstream runs the tests (make test); some need root, btrfs or QEMU, which
+# the build chroot doesn't have.
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/blankonlabs-masterd $(PKG)/usr/sbin/blankonlabs-masterd
+	install -D -m 0755 target/release/blankonlabs-ctl     $(PKG)/usr/bin/blankonlabs-ctl
+	install -D -m 0755 target/release/blankonlabs         $(PKG)/usr/bin/blankonlabs
+	install -D -m 0644 target/blankonlabs-masterd.service \
+		$(PKG)/usr/lib/systemd/system/blankonlabs-masterd.service
+	install -D -m 0644 dist/org.blankonlabs.Master.desktop \
+		$(PKG)/usr/share/applications/org.blankonlabs.Master.desktop
+
+# Release builds carry no debug info: nothing for dwz.
+override_dh_dwz:
+
+override_dh_auto_clean:
+	rm -rf debian/cargo target

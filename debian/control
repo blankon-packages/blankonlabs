@@ -1,0 +1,39 @@
+Source: blankonlabs
+Section: admin
+Priority: optional
+Maintainer: BlankOn Developers <blankon-dev@googlegroups.com>
+Uploaders: Herpiko Dwi Aguno <herpiko@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.85),
+               rustc (>= 1.85),
+               pkgconf,
+               libgtk-4-dev (>= 4.18),
+               libadwaita-1-dev (>= 1.8),
+               ca-certificates
+Standards-Version: 4.7.2
+Homepage: https://github.com/BlankOn/blankon-labs
+Vcs-Browser: https://github.com/blankon-packages/blankonlabs
+Vcs-Git: https://github.com/blankon-packages/blankonlabs.git
+Rules-Requires-Root: no
+
+Package: blankonlabs
+Architecture: amd64
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         blankonlabs-agent,
+         btrfs-progs,
+         qemu-utils,
+         passwd
+Recommends: qemu-system-x86,
+            ovmf,
+            udpcast
+Description: BlankOn Labs master: manage the computers in school labs
+ The master PC of a BlankOn Labs installation. Lab computers running
+ blankonlabs-agent join it with a PIN; from here they are reset, rebooted,
+ powered off and given new system images, one computer or a whole lab at a
+ time. System images are prepared in virtual machines on the master and
+ deployed to the labs over multicast.
+ .
+ This package contains the daemon (blankonlabs-masterd, a systemd service),
+ the desktop app (BlankOn Labs, blankonlabs) and the command-line
+ tool (blankonlabs-ctl).
